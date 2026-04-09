@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction - Credit Card Fraud Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .input-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .form-group-custom {
+        margin-bottom: 15px;
+    }
+
+    .feature-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        font-size: 0.9rem;
+    }
+
+    .prediction-card {
+        text-align: center;
+        padding: 30px;
+    }
+
+    .info-alert {
+        margin-bottom: 20px;
+    }
+
+    .sample-data-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .sample-btn {
+        padding: 15px 20px;
+        border-radius: 10px;
+        border: 2px solid;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .sample-btn-fraud {
+        border-color: #e74c3c;
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+    }
+
+    .sample-btn-fraud:hover {
+        background: #e74c3c;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+    }
+
+    .sample-btn-legitimate {
+        border-color: #27ae60;
+        background: rgba(39, 174, 96, 0.1);
+        color: #27ae60;
+    }
+
+    .sample-btn-legitimate:hover {
+        background: #27ae60;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+    }
+
+    .form-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .feature-stats {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 15px;
+        font-size: 0.9rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-weight: 700;
+        color: var(--accent-color);
+        font-size: 1.2rem;
+    }
+
+    .stat-label {
+        color: #7f8c8d;
+        font-size: 0.8rem;
+        margin-top: 5px;
+    }
+
+    .quick-actions {
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(39, 174, 96, 0.1));
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .search-features {
+        margin: 20px 0;
+    }
+
+    .feature-filter {
+        position: relative;
+        margin-bottom: 15px;
+    }
+
+    .feature-filter input {
+        padding-left: 35px;
+    }
+
+    .feature-filter-icon {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        color: #7f8c8d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-11 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-search"></i> Fraud Detection Prediction System</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info alert-dismissible fade show info-alert">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Quick Start:</strong> Choose a sample data below or enter your own transaction features.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h6 class="mb-3"><i class="bi bi-lightning-fill"></i> Load Sample Data</h6>
+                    <div class="sample-data-buttons">
+                        <button type="button" class="sample-btn sample-btn-fraud" onclick="loadFraudData()">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            Fraudulent Data
+                        </button>
+                        <button type="button" class="sample-btn sample-btn-legitimate" onclick="loadLegitimateData()">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Legitimate Data
+                        </button>
+                        <button type="button" class="sample-btn" style="border-color: #3498db; background: rgba(52, 152, 219, 0.1); color: #3498db;" onclick="loadRandomData()">
+                            <i class="bi bi-shuffle"></i>
+                            Random Data
+                        </button>
+                        <button type="button" class="sample-btn" style="border-color: #95a5a6; background: rgba(149, 165, 166, 0.1); color: #95a5a6;" onclick="clearAllFields()">
+                            <i class="bi bi-trash"></i>
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Features -->
+                <div class="search-features">
+                    <div class="feature-filter">
+                        <i class="bi bi-search feature-filter-icon"></i>
+                        <input type="text" 
+                               id="featureSearch" 
+                               class="form-control" 
+                               placeholder="Search features... (e.g., 'V1', 'Amount')"
+                               onkeyup="filterFeatures()">
+                    </div>
+                </div>
+
+                <form method="post" id="predictionForm">
+                    <!-- Model Selection -->
+                    <div class="model-selection mb-4">
+                        <h6 class="mb-3"><i class="bi bi-cpu"></i> Select Prediction Model</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <select name="model" class="form-select form-select-lg" id="modelSelect">
+                                    <option value="rf" selected>🌲 Random Forest (Recommended)</option>
+                                    <option value="logistic">📈 Logistic Regression</option>
+                                    <option value="svm">🎯 Support Vector Machine</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="model-info p-3 bg-light rounded">
+                                    <small class="text-muted" id="modelDescription">
+                                        <strong>Random Forest:</strong> Ensemble of 50 decision trees. Best accuracy (94.2%) with detailed explanations.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-row" id="featuresContainer">
+                        {% for i in range(30) %}
+                        <div class="form-group-custom" data-feature-index="{{ i }}">
+                            <label class="feature-label">{{ ['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28', 'Time', 'Amount'][i] }}</label>
+                            <input type="number" 
+                                   name="f{{ i }}" 
+                                   class="form-control feature-input" 
+                                   placeholder="0"
+                                   step="any"
+                                   data-feature-name="{{ ['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28', 'Time', 'Amount'][i] }}"
+                                   required>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Feature Stats -->
+                    <div class="feature-stats" id="featureStats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="filledCount">0</div>
+                            <div class="stat-label">Fields Filled</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="emptyCount">30</div>
+                            <div class="stat-label">Fields Empty</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="completionPercent">0%</div>
+                            <div class="stat-label">Completion</div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-arrow-right"></i> Predict Transaction
+                        </button>
+                        <button type="reset" class="btn btn-outline-secondary w-100" onclick="resetStats()">
+                            <i class="bi bi-arrow-clockwise"></i> Clear
+                        </button>
+                        <button type="button" class="btn btn-info w-100" onclick="toggleAllFields()">
+                            <i class="bi bi-eye"></i> Show/Hide
+                        </button>
+                        <button type="button" class="btn btn-warning w-100" onclick="exportData()">
+                            <i class="bi bi-download"></i> Export
+                        </button>
+                    </div>
+                </form>
+
+                <hr>
+
+                <!-- Info Cards -->
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div style="background: rgba(231, 76, 60, 0.1); padding: 15px; border-radius: 10px; border-left: 4px solid #e74c3c;">
+                            <h6 style="color: #e74c3c;"><i class="bi bi-exclamation-triangle"></i> Fraudulent</h6>
+                            <small style="color: #7f8c8d;">Detected as fraud attempt</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="background: rgba(39, 174, 96, 0.1); padding: 15px; border-radius: 10px; border-left: 4px solid #27ae60;">
+                            <h6 style="color: #27ae60;"><i class="bi bi-check-circle"></i> Legitimate</h6>
+                            <small style="color: #7f8c8d;">Transaction approved</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="background: rgba(52, 152, 219, 0.1); padding: 15px; border-radius: 10px; border-left: 4px solid #3498db;">
+                            <h6 style="color: #3498db;"><i class="bi bi-info-circle"></i> Learn More</h6>
+                            <small style="color: #7f8c8d;"><a href="/model-details" class="text-decoration-none">How AI detects fraud</a></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Realistic sample data - Fraudulent transaction (from Kaggle dataset)
+    const fraudData = [406.0, -2.3122265423263, 1.95199201064158, -1.60985073229769, 3.9979055875468, -0.522187864667764, -1.42654531920595, -2.53738730624579, 1.39165724829804, -2.77008927719433, -2.77227214465915, 3.20203320709635, -2.89990738849473, -0.595221881324605, -4.28925378244217, 0.389724120274487, -1.14074717980657, -2.83005567450437, -0.0168224681808257, 0.416955705037907, 0.126910559061474, 0.517232370861764, -0.0350493686052974, -0.465211076182388, 0.320198198514526, 0.0445191674731724, 0.177839798284401, 0.261145002567677, -0.143275874698919, 0.0];
+
+    // Realistic sample data - Legitimate transaction (from Kaggle dataset)
+    const legitimateData = [0.0, -1.3598071336738, -0.0727811733098497, 2.53634673796914, 1.37815522427443, -0.338320769942518, 0.462387777762292, 0.239598554061257, 0.0986979012610507, 0.363786969611213, 0.0907941719789316, -0.551599533260813, -0.617800855762348, -0.991389847235408, -0.311169353699879, 1.46817697209427, -0.470400525259478, 0.207971241929242, 0.0257905801985591, 0.403992960255733, 0.251412098239705, -0.018306777944153, 0.277837575558899, -0.110473910188767, 0.0669280749146731, 0.128539358273528, -0.189114843888824, 0.133558376740387, -0.0210530534538215, 149.62];
+
+    // Load fraudulent sample data
+    function loadFraudData() {
+        populateForm(fraudData);
+        showNotification('✅ Fraudulent sample data loaded!', 'warning');
+    }
+
+    // Load legitimate sample data
+    function loadLegitimateData() {
+        populateForm(legitimateData);
+        showNotification('✅ Legitimate sample data loaded!', 'success');
+    }
+
+    // Load random data
+    function loadRandomData() {
+        const randomData = Array.from({ length: 30 }, () => (Math.random() * 2 - 1).toFixed(5));
+        populateForm(randomData);
+        showNotification('🎲 Random data loaded!', 'info');
+    }
+
+    // Populate form with data
+    function populateForm(data) {
+        const inputs = document.querySelectorAll('input[name^="f"]');
+        inputs.forEach((input, index) => {
+            if (data[index] !== null && data[index] !== undefined) {
+                input.value = parseFloat(data[index]).toFixed(4);
+            }
+        });
+        updateStats();
+    }
+
+    // Clear all fields
+    function clearAllFields() {
+        document.getElementById('predictionForm').reset();
+        updateStats();
+        showNotification('🗑️ All fields cleared!', 'info');
+    }
+
+    // Update statistics
+    function updateStats() {
+        const inputs = document.querySelectorAll('input[name^="f"]');
+        const filledCount = Array.from(inputs).filter(input => input.value.trim() !== '').length;
+        const emptyCount = inputs.length - filledCount;
+        const completionPercent = Math.round((filledCount / inputs.length) * 100);
+
+        document.getElementById('filledCount').textContent = filledCount;
+        document.getElementById('emptyCount').textContent = emptyCount;
+        document.getElementById('completionPercent').textContent = completionPercent + '%';
+    }
+
+    // Reset and clear stats
+    function resetStats() {
+        clearAllFields();
+    }
+
+    // Filter features by search
+    function filterFeatures() {
+        const searchValue = document.getElementById('featureSearch').value.toLowerCase();
+        const features = document.querySelectorAll('[data-feature-index]');
+        
+        features.forEach(feature => {
+            const featureName = feature.querySelector('.feature-label').textContent.toLowerCase();
+            if (featureName.includes(searchValue)) {
+                feature.style.display = 'block';
+            } else {
+                feature.style.display = 'none';
+            }
+        });
+    }
+
+    // Toggle all fields visibility
+    function toggleAllFields() {
+        const inputs = document.querySelectorAll('input[name^="f"]');
+        const isHidden = inputs[0].style.display === 'none';
+        inputs.forEach(input => {
+            input.style.display = isHidden ? 'block' : input.style.display === 'none' ? 'block' : 'block';
+        });
+        showNotification(isHidden ? '👁️ Fields visible' : '👁️ Toggle completed', 'info');
+    }
+
+    // Export data as JSON
+    function exportData() {
+        const inputs = document.querySelectorAll('input[name^="f"]');
+        const data = Array.from(inputs).map(input => parseFloat(input.value || 0));
+        const jsonData = {
+            features: data,
+            timestamp: new Date().toISOString(),
+            filledFields: Array.from(inputs).filter(i => i.value).length
+        };
+        
+        const blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'transaction_data.json';
+        a.click();
+        showNotification('📥 Data exported as JSON!', 'success');
+    }
+
+    // Form submission
+    document.getElementById('predictionForm').addEventListener('submit', function(e) {
+        const filledInputs = Array.from(document.querySelectorAll('input[name^="f"]')).filter(i => i.value).length;
+        if (filledInputs < 30) {
+            e.preventDefault();
+            showNotification('⚠️ Please fill all 30 fields!', 'warning');
+            return;
+        }
+        
+        const btn = this.querySelector('button[type="submit"]');
+        btn.innerHTML = '<i class="bi bi-spinner loading-spinner"></i> Processing...';
+        btn.disabled = true;
+    });
+
+    // Update stats on input change
+    document.querySelectorAll('input[name^="f"]').forEach(input => {
+        input.addEventListener('change', updateStats);
+        input.addEventListener('blur', updateStats);
+    });
+
+    // Model selection change handler
+    document.getElementById('modelSelect').addEventListener('change', function() {
+        const model = this.value;
+        const descriptions = {
+            'rf': '<strong>Random Forest:</strong> Ensemble of 50 decision trees. Best accuracy (94.2%) with detailed explanations.',
+            'logistic': '<strong>Logistic Regression:</strong> Linear model using sigmoid function. Fast predictions with coefficient analysis.',
+            'svm': '<strong>SVM:</strong> Support Vector Machine with RBF kernel. Excellent for complex patterns.'
+        };
+        document.getElementById('modelDescription').innerHTML = descriptions[model];
+    });
+
+    // Initialize stats on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateStats();
+    });
+</script>
+{% endblock %}

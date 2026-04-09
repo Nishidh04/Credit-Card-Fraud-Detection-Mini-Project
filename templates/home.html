@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Credit Card Fraud Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.9), rgba(231, 76, 60, 0.9));
+        color: white;
+        padding: 60px 20px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+
+    .feature-box {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        border-top: 4px solid var(--accent-color);
+    }
+
+    .feature-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--accent-color);
+        margin-bottom: 15px;
+    }
+
+    .feature-title {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--primary-color);
+    }
+
+    .feature-text {
+        color: #7f8c8d;
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="hero-section">
+            <div class="hero-title">
+                <i class="bi bi-shield-lock"></i> 💳 Credit Card Fraud Detection
+            </div>
+            <div class="hero-subtitle">
+                Advanced Machine Learning System for Real-time Fraud Detection
+            </div>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="/predict" class="btn btn-light" style="color: #3498db; font-weight: 600;">
+                    <i class="bi bi-play-circle"></i> Start Detection
+                </a>
+                <a href="/train" class="btn btn-outline-light">
+                    <i class="bi bi-gear"></i> Train Models
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-cpu"></i></div>
+            <div class="feature-title">Advanced ML Models</div>
+            <div class="feature-text">
+                Uses Logistic Regression, Random Forest, and SVM for accurate predictions
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-lightning-fill"></i></div>
+            <div class="feature-title">Real-time Detection</div>
+            <div class="feature-text">
+                Instant analysis of transactions with high accuracy rates
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="feature-box">
+            <div class="feature-icon"><i class="bi bi-graph-up"></i></div>
+            <div class="feature-title">Performance Metrics</div>
+            <div class="feature-text">
+                Compare models and view detailed accuracy, precision, recall metrics
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <a href="/predict" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-search"></i> Test Prediction
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/compare" class="btn btn-info w-100 mb-2">
+                            <i class="bi bi-bar-chart"></i> Compare Models
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/train" class="btn btn-warning w-100">
+                            <i class="bi bi-play"></i> Train Models
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#aboutModal">
+                            <i class="bi bi-question-circle"></i> About
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- About Modal -->
+<div class="modal fade" id="aboutModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-info-circle"></i> About This System</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Credit Card Fraud Detection System</strong> uses advanced machine learning algorithms to identify fraudulent transactions with high accuracy.</p>
+                <h6>Features:</h6>
+                <ul>
+                    <li>Multiple ML models (Logistic Regression, Random Forest, SVM)</li>
+                    <li>SMOTE for handling imbalanced data</li>
+                    <li>Real-time predictions</li>
+                    <li>Comprehensive model comparison</li>
+                    <li>Detailed performance metrics</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

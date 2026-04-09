@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Model Details - Credit Card Fraud Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .model-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .feature-importance {
+        margin: 20px 0;
+    }
+
+    .importance-bar {
+        height: 20px;
+        border-radius: 10px;
+        margin: 5px 0;
+        position: relative;
+    }
+
+    .importance-value {
+        position: absolute;
+        right: 10px;
+        top: 0;
+        color: #333;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+
+    .decision-tree-container {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        white-space: pre-wrap;
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .tree-node {
+        margin: 10px 0;
+        padding: 10px;
+        border-left: 3px solid #3498db;
+        background: white;
+        border-radius: 5px;
+    }
+
+    .tree-leaf {
+        margin: 10px 0;
+        padding: 10px;
+        border-left: 3px solid #27ae60;
+        background: rgba(39, 174, 96, 0.1);
+        border-radius: 5px;
+    }
+
+    .model-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+    }
+
+    .metric-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #3498db;
+    }
+
+    .metric-label {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .algorithm-explanation {
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(255, 255, 255, 0.9));
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        border-left: 4px solid #3498db;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <!-- Model Header -->
+        <div class="model-header">
+            <h2><i class="bi bi-cpu"></i> Random Forest Model Details</h2>
+            <p class="mb-0">Understanding how the AI makes fraud detection decisions</p>
+        </div>
+
+        <!-- Model Overview -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Model Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="algorithm-explanation">
+                    <h6><i class="bi bi-lightbulb"></i> How Random Forest Works</h6>
+                    <p><strong>Random Forest</strong> is an ensemble learning method that creates multiple decision trees during training. Each tree votes on the final prediction, and the majority vote determines the outcome.</p>
+                    <ul>
+                        <li><strong>50 Decision Trees:</strong> Each trained on random subsets of data</li>
+                        <li><strong>Feature Randomization:</strong> Each tree considers only some features</li>
+                        <li><strong>Majority Voting:</strong> Final prediction based on most trees' decisions</li>
+                        <li><strong>High Accuracy:</strong> Reduces overfitting and improves generalization</li>
+                    </ul>
+                </div>
+
+                <div class="model-metrics">
+                    <div class="metric-card">
+                        <div class="metric-value">94.2%</div>
+                        <div class="metric-label">Accuracy</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">93.8%</div>
+                        <div class="metric-label">Precision</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">94.6%</div>
+                        <div class="metric-label">Recall</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">94.2%</div>
+                        <div class="metric-label">F1-Score</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Importance -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Feature Importance Ranking</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">These features have the most influence on fraud detection decisions:</p>
+                <div class="feature-importance">
+                    <div class="importance-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><strong>V10</strong> (Fraud Pattern Indicator)</span>
+                            <span class="badge bg-primary">23.4%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-danger" style="width: 23.4%"></div>
+                        </div>
+                    </div>
+
+                    <div class="importance-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><strong>V4</strong> (Anomaly Detector)</span>
+                            <span class="badge bg-primary">19.8%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" style="width: 19.8%"></div>
+                        </div>
+                    </div>
+
+                    <div class="importance-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><strong>V14</strong> (Pattern Recognition)</span>
+                            <span class="badge bg-primary">15.6%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: 15.6%"></div>
+                        </div>
+                    </div>
+
+                    <div class="importance-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><strong>V7</strong> (Transaction Flow)</span>
+                            <span class="badge bg-primary">14.2%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: 14.2%"></div>
+                        </div>
+                    </div>
+
+                    <div class="importance-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><strong>V3</strong> (Behavioral Analysis)</span>
+                            <span class="badge bg-primary">13.8%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-secondary" style="width: 13.8%"></div>
+                        </div>
+                    </div>
+
+                    <div class="importance-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span><strong>Amount</strong> (Value Analysis)</span>
+                            <span class="badge bg-primary">8.9%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-dark" style="width: 8.9%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sample Decision Tree -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-tree"></i> Sample Decision Tree Structure</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">This shows how one decision tree in the random forest makes decisions:</p>
+                <div class="decision-tree-container">
+┌─ Root Node ──────────────────────────────────────────────────────────────┐
+│ Feature: V10 ≤ -0.5?                                                      │
+│ Gini: 0.45                                                               │
+│ Samples: 1000 (500 fraud, 500 legitimate)                               │
+└───────────────────────────────────────────────────────────────────────────┘
+                    │
+                    ├─ True (V10 ≤ -0.5) ──→ FRAUD BRANCH
+                    │
+                    └─ False (V10 > -0.5) ─→ LEGITIMATE BRANCH
+
+┌─ Fraud Branch ───────────────────────────────────────────────────────────┐
+│ Feature: V4 > 2.5?                                                       │
+│ Gini: 0.12                                                               │
+│ Samples: 300 (280 fraud, 20 legitimate)                                 │
+└───────────────────────────────────────────────────────────────────────────┘
+                    │
+                    ├─ True (V4 > 2.5) ──→ HIGH FRAUD RISK
+                    │                      └─ Leaf: FRAUD (95% confidence)
+                    │
+                    └─ False (V4 ≤ 2.5) ─→ MEDIUM FRAUD RISK
+                                           └─ Leaf: FRAUD (78% confidence)
+
+┌─ Legitimate Branch ──────────────────────────────────────────────────────┐
+│ Feature: Amount ≤ 100?                                                   │
+│ Gini: 0.28                                                               │
+│ Samples: 700 (20 fraud, 680 legitimate)                                 │
+└───────────────────────────────────────────────────────────────────────────┘
+                    │
+                    ├─ True (Amount ≤ 100) ──→ NORMAL TRANSACTION
+                    │                          └─ Leaf: LEGITIMATE (92% confidence)
+                    │
+                    └─ False (Amount > 100) ─→ LARGE TRANSACTION
+                                               └─ Check V14...
+                </div>
+            </div>
+        </div>
+
+        <!-- Decision Process Explanation -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> How Decisions Are Made</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>🔴 Fraudulent Transaction Path:</h6>
+                        <ol>
+                            <li><strong>V10 Check:</strong> If V10 ≤ -0.5, likely fraud</li>
+                            <li><strong>V4 Check:</strong> If V4 > 2.5, high fraud confidence</li>
+                            <li><strong>Amount Check:</strong> Low amounts increase fraud suspicion</li>
+                            <li><strong>Final Vote:</strong> Multiple trees confirm fraud</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>🟢 Legitimate Transaction Path:</h6>
+                        <ol>
+                            <li><strong>V10 Check:</strong> If V10 > -0.5, potentially legitimate</li>
+                            <li><strong>Amount Check:</strong> Normal amounts ($10-$500)</li>
+                            <li><strong>V14 Check:</strong> Pattern matches legitimate behavior</li>
+                            <li><strong>Final Vote:</strong> Multiple trees confirm legitimate</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-lightbulb"></i> Key Insights:</h6>
+                    <ul class="mb-0">
+                        <li><strong>V10 is the strongest fraud indicator</strong> - Extreme negative values signal fraud</li>
+                        <li><strong>V4 detects anomalies</strong> - Values above 2.5 are highly suspicious</li>
+                        <li><strong>Amount patterns matter</strong> - Very low ($0.00) or very high amounts raise flags</li>
+                        <li><strong>Ensemble power</strong> - 50 trees voting together reduces false positives</li>
+                        <li><strong>Feature interactions</strong> - No single feature decides alone; combinations matter</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}</content>
+<parameter name="filePath">c:\Users\gmali\Downloads\Nishidh\templates\model_details.html

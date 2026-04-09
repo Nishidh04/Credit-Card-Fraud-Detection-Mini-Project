@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result - Credit Card Fraud Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-container {
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .result-badge {
+        font-size: 5rem;
+        margin-bottom: 20px;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .fraud-result {
+        color: #e74c3c;
+    }
+
+    .legitimate-result {
+        color: #27ae60;
+    }
+
+    .error-result {
+        color: #e67e22;
+    }
+
+    .result-text {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 20px 0;
+    }
+
+    .result-description {
+        font-size: 1rem;
+        color: #7f8c8d;
+        margin: 20px 0;
+    }
+
+    .model-details {
+        border-left: 4px solid #3498db;
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(255, 255, 255, 0.9));
+    }
+
+    .decision-process {
+        margin-top: 30px;
+    }
+
+    .decision-flow {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .decision-step {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 50px;
+        padding: 10px 20px;
+        min-width: 300px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .decision-step.final {
+        border-color: #27ae60;
+        background: rgba(39, 174, 96, 0.1);
+    }
+
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #3498db;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+
+    .decision-step.final .step-number {
+        background: #27ae60;
+    }
+
+    .step-content {
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+    .step-arrow {
+        font-size: 1.5rem;
+        color: #7f8c8d;
+        margin: 5px 0;
+    }
+
+    .model-explanation ul {
+        padding-left: 20px;
+    }
+
+    .model-explanation li {
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Prediction Result</h5>
+            </div>
+            <div class="card-body result-container">
+                <div class="text-center">
+                    {% if error %}
+                        <div class="result-badge error-result">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                        </div>
+                        <div class="result-text error-result">
+                            Error
+                        </div>
+                        <div class="alert alert-warning">
+                            <strong>⚠️ Error!</strong> {{ result }}
+                        </div>
+                    {% else %}
+                        {% if "Fraudulent" in result %}
+                            <div class="result-badge fraud-result">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                            </div>
+                            <div class="result-text fraud-result">
+                                {{ result }}
+                            </div>
+                            <div class="alert alert-danger">
+                                <strong>⚠️ FRAUD ALERT!</strong> This transaction has been flagged as potentially fraudulent.
+                            </div>
+                        {% else %}
+                            <div class="result-badge legitimate-result">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+                            <div class="result-text legitimate-result">
+                                {{ result }}
+                            </div>
+                            <div class="alert alert-success">
+                                <strong>✓ LEGITIMATE!</strong> This transaction appears to be legitimate and has been approved.
+                            </div>
+                        {% endif %}
+
+                        <!-- Model Information -->
+                        <div class="model-details mt-4 p-3 bg-light rounded">
+                            <h6 class="mb-2"><i class="bi bi-cpu"></i> Model Used: {{ model_name }}</h6>
+                            <p class="mb-1"><strong>Confidence:</strong> <span class="badge bg-primary">{{ confidence }}</span></p>
+                            <p class="mb-1"><strong>Type:</strong> {{ model_info.type }}</p>
+                            <div class="model-explanation">
+                                <strong>How the decision was made:</strong>
+                                <ul class="text-start mt-2">
+                                    {% for detail in model_info.details %}
+                                    <li>{{ detail }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Decision Process Visualization -->
+                        <div class="decision-process mt-4">
+                            <h6 class="mb-3"><i class="bi bi-diagram-3"></i> Decision Process</h6>
+                            <div class="decision-flow">
+                                {% if "Random Forest" in model_info.type %}
+                                    <div class="decision-step">
+                                        <div class="step-number">1</div>
+                                        <div class="step-content">
+                                            <strong>50 Decision Trees</strong> analyzed the transaction
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step">
+                                        <div class="step-number">2</div>
+                                        <div class="step-content">
+                                            <strong>Majority Vote:</strong> Trees voted {{ "Fraud" if "Fraudulent" in result else "Legitimate" }}
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step final">
+                                        <div class="step-number">3</div>
+                                        <div class="step-content">
+                                            <strong>Final Result:</strong> {{ result }} ({{ confidence }} confidence)
+                                        </div>
+                                    </div>
+                                {% elif "Logistic Regression" in model_info.type %}
+                                    <div class="decision-step">
+                                        <div class="step-number">1</div>
+                                        <div class="step-content">
+                                            <strong>Linear Combination:</strong> Features × Weights + Bias
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step">
+                                        <div class="step-number">2</div>
+                                        <div class="step-content">
+                                            <strong>Sigmoid Function:</strong> P(Fraud) = 1/(1+e^(-score))
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step final">
+                                        <div class="step-number">3</div>
+                                        <div class="step-content">
+                                            <strong>Threshold Check:</strong> {{ "P > 0.5" if "Fraudulent" in result else "P ≤ 0.5" }} → {{ result }}
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="decision-step">
+                                        <div class="step-number">1</div>
+                                        <div class="step-content">
+                                            <strong>Kernel Transformation:</strong> RBF kernel maps to higher dimension
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step">
+                                        <div class="step-number">2</div>
+                                        <div class="step-content">
+                                            <strong>Support Vectors:</strong> Key training points determine boundary
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step final">
+                                        <div class="step-number">3</div>
+                                        <div class="step-content">
+                                            <strong>Distance Calculation:</strong> Position relative to decision boundary
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="result-description">
+                        Transaction analysis complete • Model: {{ model_name }} • Confidence: {{ confidence }}
+                    </div>
+
+                    <hr>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <a href="/predict" class="btn btn-primary w-100 mb-2">
+                                <i class="bi bi-arrow-left"></i> Check Another
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/" class="btn btn-outline-secondary w-100 mb-2">
+                                <i class="bi bi-house"></i> Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

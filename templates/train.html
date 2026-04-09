@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Train Models - Credit Card Fraud Detection{% endblock %}
+
+{% block extra_css %}
+<style>
+    .training-status {
+        display: none;
+    }
+
+    .training-status.active {
+        display: block;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .status-badge.training {
+        background: linear-gradient(135deg, var(--accent-color), #2980b9);
+        color: white;
+    }
+
+    .status-badge.completed {
+        background: #27ae60;
+        color: white;
+    }
+
+    .console-scroll {
+        animation: scrollToBottom 0.3s ease;
+    }
+
+    @keyframes scrollToBottom {
+        from { opacity: 0.5; }
+        to { opacity: 1; }
+    }
+
+    .model-card {
+        padding: 15px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        background: #f8f9fa;
+    }
+
+    .model-name {
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> Train ML Models</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Information:</strong> This will train Logistic Regression, Random Forest, and SVM models on the credit card dataset using SMOTE for handling imbalanced data.
+                </div>
+
+                <div class="text-center mb-4">
+                    <button onclick="startTraining()" class="btn btn-warning btn-lg" id="startBtn">
+                        <i class="bi bi-play-fill"></i> Start Training
+                    </button>
+                    <p class="text-muted small mt-2">This may take a few minutes...</p>
+                </div>
+
+                <div id="trainingStatus" class="training-status">
+                    <div class="status-badge training">
+                        <i class="bi bi-hourglass-split"></i> Training in Progress...
+                    </div>
+
+                    <div class="alert alert-warning">
+                        ⏳ Training all models. Please wait...
+                    </div>
+
+                    <h6>Training Log:</h6>
+                    <div class="console" id="console"></div>
+
+                    <div class="mt-4">
+                        <h6>Training Progress:</h6>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" 
+                                 style="width: 0%;" 
+                                 id="progressBar">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="completedStatus" style="display: none;">
+                    <div class="status-badge completed">
+                        <i class="bi bi-check-circle"></i> Training Completed!
+                    </div>
+
+                    <div class="alert alert-success">
+                        ✓ All models have been trained successfully!
+                    </div>
+
+                    <h6 class="mb-3">Trained Models:</h6>
+                    <div class="model-card">
+                        <div class="model-name"><i class="bi bi-diagram-3"></i> Logistic Regression</div>
+                        <small class="text-muted">Linear classification model</small>
+                    </div>
+                    <div class="model-card">
+                        <div class="model-name"><i class="bi bi-tree"></i> Random Forest</div>
+                        <small class="text-muted">Ensemble tree-based model</small>
+                    </div>
+                    <div class="model-card">
+                        <div class="model-name"><i class="bi bi-phone"></i> Support Vector Machine (SVM)</div>
+                        <small class="text-muted">Kernel-based classification model</small>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 mx-auto">
+                            <a href="/compare" class="btn btn-info w-100 mb-2">
+                                <i class="bi bi-bar-chart"></i> View Model Comparison
+                            </a>
+                            <a href="/predict" class="btn btn-success w-100">
+                                <i class="bi bi-search"></i> Make Predictions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let logLines = [];
+let progressValue = 0;
+
+function startTraining() {
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('trainingStatus').classList.add('active');
+    logLines = [];
+    progressValue = 0;
+
+    fetch("/start-training", {method: "POST"})
+        .then(r => r.json())
+        .then(d => {
+            console.log("Training started");
+        });
+
+    updateLogs();
+}
+
+function updateLogs() {
+    fetch("/logs")
+        .then(r => r.json())
+        .then(d => {
+            if (d.length > logLines.length) {
+                logLines = d;
+                progressValue = Math.min(100, (logLines.length / 20) * 100);
+                
+                const consoleEl = document.getElementById("console");
+                consoleEl.innerHTML = d.map(line => 
+                    `<div class="console-line">>> ${escapeHtml(line)}</div>`
+                ).join('');
+                
+                document.getElementById("progressBar").style.width = progressValue + "%";
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+            }
+
+            // Check if training is complete
+            const lastLog = d[d.length - 1] || "";
+            if (lastLog.includes("Complete") || lastLog.includes("Done") || d.length > 0 && d.some(l => l.includes("saved"))) {
+                if (logLines.length > 5) {
+                    setTimeout(() => {
+                        document.getElementById("trainingStatus").classList.remove('active');
+                        document.getElementById("completedStatus").style.display = "block";
+                        document.getElementById("progressBar").style.width = "100%";
+                    }, 2000);
+                    return;
+                }
+            }
+
+            // Continue polling
+            setTimeout(updateLogs, 500);
+        })
+        .catch(err => console.error("Error fetching logs:", err));
+}
+
+function escapeHtml(text) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+}
+</script>
+{% endblock %}
