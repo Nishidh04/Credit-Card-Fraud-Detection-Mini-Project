@@ -5,7 +5,7 @@ An advanced machine learning-powered web application for detecting fraudulent cr
 ## 🌟 Features
 
 ### Core Features
-- **Multiple ML Models**: Logistic Regression, Random Forest, and SVM
+- **Multiple ML Models**: Logistic Regression, Random Forest, LightGBM, and SVM
 - **Real-time Predictions**: Instant fraud detection on transactions
 - **Model Comparison**: Detailed performance metrics and visualizations
 - **SMOTE Balancing**: Handles imbalanced dataset effectively

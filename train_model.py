@@ -4,6 +4,7 @@ import joblib
 
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
+from lightgbm import LGBMClassifier
 from sklearn.svm import SVC
 from sklearn.preprocessing import StandardScaler
 from imblearn.over_sampling import SMOTE
@@ -54,6 +55,17 @@ rf_model = RandomForestClassifier(
 rf_model.fit(X_train, y_train)
 print("✅ Random Forest trained")
 
+# ✅ Train LightGBM
+lgbm_model = LGBMClassifier(
+    n_estimators=100,
+    num_leaves=31,
+    learning_rate=0.1,
+    random_state=42,
+    n_jobs=-1
+)
+lgbm_model.fit(X_train, y_train)
+print("✅ LightGBM trained")
+
 # ✅ Train SVM (smaller subset to avoid freeze)
 svm_model = SVC(kernel="rbf", probability=True)
 svm_model.fit(X_train[:10000], y_train[:10000])
@@ -63,6 +75,7 @@ print("✅ SVM trained")
 os.makedirs("models", exist_ok=True)
 
 joblib.dump(rf_model, "models/rf_model.pkl")
+joblib.dump(lgbm_model, "models/lgbm_model.pkl")
 joblib.dump(svm_model, "models/svm_model.pkl")
 joblib.dump(scaler, "models/scaler.pkl")
 

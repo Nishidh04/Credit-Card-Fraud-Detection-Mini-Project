@@ -227,6 +227,27 @@
                                             <strong>Threshold Check:</strong> {{ "P > 0.5" if "Fraudulent" in result else "P ≤ 0.5" }} → {{ result }}
                                         </div>
                                     </div>
+                                {% elif "LightGBM" in model_info.type %}
+                                    <div class="decision-step">
+                                        <div class="step-number">1</div>
+                                        <div class="step-content">
+                                            <strong>Gradient Boosting:</strong> Sequentially builds trees to reduce error
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step">
+                                        <div class="step-number">2</div>
+                                        <div class="step-content">
+                                            <strong>Leaf-wise Growth:</strong> LightGBM grows leaves to optimize splits
+                                        </div>
+                                    </div>
+                                    <div class="step-arrow">↓</div>
+                                    <div class="decision-step final">
+                                        <div class="step-number">3</div>
+                                        <div class="step-content">
+                                            <strong>Final Boosted Prediction:</strong> {{ result }} ({{ confidence }} confidence)
+                                        </div>
+                                    </div>
                                 {% else %}
                                     <div class="decision-step">
                                         <div class="step-number">1</div>

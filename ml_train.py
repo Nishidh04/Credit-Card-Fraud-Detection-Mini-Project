@@ -6,6 +6,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from lightgbm import LGBMClassifier
 from sklearn.svm import SVC
 from imblearn.over_sampling import SMOTE
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
@@ -87,6 +88,20 @@ def train_all_models():
         rf_pred = rf.predict(X_test)
         METRICS["Random Forest"] = calculate_metrics(y_test, rf_pred, "Random Forest")
         joblib.dump(rf, "models/rf.pkl")
+
+        # ============ LightGBM ============
+        log("Training LightGBM...")
+        lgbm = LGBMClassifier(
+            n_estimators=100,
+            num_leaves=31,
+            learning_rate=0.1,
+            n_jobs=-1,
+            random_state=42
+        )
+        lgbm.fit(X_train, y_train)
+        lgbm_pred = lgbm.predict(X_test)
+        METRICS["LightGBM"] = calculate_metrics(y_test, lgbm_pred, "LightGBM")
+        joblib.dump(lgbm, "models/lgbm.pkl")
 
         # ============ SVM (subset to avoid freeze) ============
         log("Training SVM...")

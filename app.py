@@ -31,6 +31,10 @@ def metrics():
 def model_details():
     return render_template("model_details.html")
 
+@app.route("/compare")
+def compare():
+    return render_template("compare.html", metrics=ml_train.METRICS)
+
 @app.route("/predict", methods=["GET", "POST"])
 def predict():
     if request.method == "POST":
@@ -103,6 +107,21 @@ def get_model_info(model_name, model, features):
             "Uses sigmoid function for probability calculation",
             f"Top features: {', '.join([f'{name} ({coef:.3f})' for name, coef in top_features])}",
             f"Decision threshold: {model.intercept_[0]:.3f}"
+        ]
+
+    elif model_name == 'lgbm':
+        info['type'] = 'LightGBM (Gradient Boosted Decision Trees)'
+        try:
+            importances = model.feature_importances_
+            feature_names = ['Time'] + [f'V{i}' for i in range(1, 29)] + ['Amount']
+            top_features = sorted(zip(feature_names, importances), key=lambda x: x[1], reverse=True)[:5]
+            top_feature_text = f"Top features: {', '.join([f'{name} ({imp:.3f})' for name, imp in top_features])}"
+        except Exception:
+            top_feature_text = "Feature importance details unavailable"
+        info['details'] = [
+            "Uses gradient boosting with leaf-wise tree growth",
+            top_feature_text,
+            f"Number of boosting rounds: {getattr(model, 'n_estimators_', getattr(model, 'n_estimators', 'N/A'))}"
         ]
 
     elif model_name == 'svm':
