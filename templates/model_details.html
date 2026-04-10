@@ -100,205 +100,143 @@
 {% block content %}
 <div class="row">
     <div class="col-lg-10 mx-auto">
-        <!-- Model Header -->
         <div class="model-header">
-            <h2><i class="bi bi-cpu"></i> Random Forest Model Details</h2>
-            <p class="mb-0">Understanding how the AI makes fraud detection decisions</p>
+            <h2><i class="bi bi-cpu"></i> Model Details</h2>
+            <p class="mb-0">Detailed descriptions of all models used for fraud detection.</p>
         </div>
 
-        <!-- Model Overview -->
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Model Overview</h5>
-            </div>
-            <div class="card-body">
-                <div class="algorithm-explanation">
-                    <h6><i class="bi bi-lightbulb"></i> How Random Forest Works</h6>
-                    <p><strong>Random Forest</strong> is an ensemble learning method that creates multiple decision trees during training. Each tree votes on the final prediction, and the majority vote determines the outcome.</p>
-                    <ul>
-                        <li><strong>50 Decision Trees:</strong> Each trained on random subsets of data</li>
-                        <li><strong>Feature Randomization:</strong> Each tree considers only some features</li>
-                        <li><strong>Majority Voting:</strong> Final prediction based on most trees' decisions</li>
-                        <li><strong>High Accuracy:</strong> Reduces overfitting and improves generalization</li>
-                    </ul>
-                </div>
-
-                <div class="model-metrics">
-                    <div class="metric-card">
-                        <div class="metric-value">94.2%</div>
-                        <div class="metric-label">Accuracy</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-value">93.8%</div>
-                        <div class="metric-label">Precision</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-value">94.6%</div>
-                        <div class="metric-label">Recall</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-value">94.2%</div>
-                        <div class="metric-label">F1-Score</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Feature Importance -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Feature Importance Ranking</h5>
-            </div>
-            <div class="card-body">
-                <p class="text-muted">These features have the most influence on fraud detection decisions:</p>
-                <div class="feature-importance">
-                    <div class="importance-item">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span><strong>V10</strong> (Fraud Pattern Indicator)</span>
-                            <span class="badge bg-primary">23.4%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-danger" style="width: 23.4%"></div>
-                        </div>
-                    </div>
-
-                    <div class="importance-item">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span><strong>V4</strong> (Anomaly Detector)</span>
-                            <span class="badge bg-primary">19.8%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-warning" style="width: 19.8%"></div>
-                        </div>
-                    </div>
-
-                    <div class="importance-item">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span><strong>V14</strong> (Pattern Recognition)</span>
-                            <span class="badge bg-primary">15.6%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-info" style="width: 15.6%"></div>
-                        </div>
-                    </div>
-
-                    <div class="importance-item">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span><strong>V7</strong> (Transaction Flow)</span>
-                            <span class="badge bg-primary">14.2%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-success" style="width: 14.2%"></div>
-                        </div>
-                    </div>
-
-                    <div class="importance-item">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span><strong>V3</strong> (Behavioral Analysis)</span>
-                            <span class="badge bg-primary">13.8%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-secondary" style="width: 13.8%"></div>
-                        </div>
-                    </div>
-
-                    <div class="importance-item">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span><strong>Amount</strong> (Value Analysis)</span>
-                            <span class="badge bg-primary">8.9%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar bg-dark" style="width: 8.9%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sample Decision Tree -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-tree"></i> Sample Decision Tree Structure</h5>
-            </div>
-            <div class="card-body">
-                <p class="text-muted">This shows how one decision tree in the random forest makes decisions:</p>
-                <div class="decision-tree-container">
-┌─ Root Node ──────────────────────────────────────────────────────────────┐
-│ Feature: V10 ≤ -0.5?                                                      │
-│ Gini: 0.45                                                               │
-│ Samples: 1000 (500 fraud, 500 legitimate)                               │
-└───────────────────────────────────────────────────────────────────────────┘
-                    │
-                    ├─ True (V10 ≤ -0.5) ──→ FRAUD BRANCH
-                    │
-                    └─ False (V10 > -0.5) ─→ LEGITIMATE BRANCH
-
-┌─ Fraud Branch ───────────────────────────────────────────────────────────┐
-│ Feature: V4 > 2.5?                                                       │
-│ Gini: 0.12                                                               │
-│ Samples: 300 (280 fraud, 20 legitimate)                                 │
-└───────────────────────────────────────────────────────────────────────────┘
-                    │
-                    ├─ True (V4 > 2.5) ──→ HIGH FRAUD RISK
-                    │                      └─ Leaf: FRAUD (95% confidence)
-                    │
-                    └─ False (V4 ≤ 2.5) ─→ MEDIUM FRAUD RISK
-                                           └─ Leaf: FRAUD (78% confidence)
-
-┌─ Legitimate Branch ──────────────────────────────────────────────────────┐
-│ Feature: Amount ≤ 100?                                                   │
-│ Gini: 0.28                                                               │
-│ Samples: 700 (20 fraud, 680 legitimate)                                 │
-└───────────────────────────────────────────────────────────────────────────┘
-                    │
-                    ├─ True (Amount ≤ 100) ──→ NORMAL TRANSACTION
-                    │                          └─ Leaf: LEGITIMATE (92% confidence)
-                    │
-                    └─ False (Amount > 100) ─→ LARGE TRANSACTION
-                                               └─ Check V14...
-                </div>
-            </div>
-        </div>
-
-        <!-- Decision Process Explanation -->
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-question-circle"></i> How Decisions Are Made</h5>
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Model Summary</h5>
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
-                        <h6>🔴 Fraudulent Transaction Path:</h6>
-                        <ol>
-                            <li><strong>V10 Check:</strong> If V10 ≤ -0.5, likely fraud</li>
-                            <li><strong>V4 Check:</strong> If V4 > 2.5, high fraud confidence</li>
-                            <li><strong>Amount Check:</strong> Low amounts increase fraud suspicion</li>
-                            <li><strong>Final Vote:</strong> Multiple trees confirm fraud</li>
-                        </ol>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-diagram-3"></i> Random Forest</h5>
+                                <p class="card-text">An ensemble of decision trees where each tree votes independently and the final result is chosen by majority vote.</p>
+                                <ul>
+                                    <li><strong>Type:</strong> Ensemble tree-based model</li>
+                                    <li><strong>Strengths:</strong> Robust to noise, good generalization</li>
+                                    <li><strong>Weaknesses:</strong> Can be slower to train than linear models</li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <h6>🟢 Legitimate Transaction Path:</h6>
-                        <ol>
-                            <li><strong>V10 Check:</strong> If V10 > -0.5, potentially legitimate</li>
-                            <li><strong>Amount Check:</strong> Normal amounts ($10-$500)</li>
-                            <li><strong>V14 Check:</strong> Pattern matches legitimate behavior</li>
-                            <li><strong>Final Vote:</strong> Multiple trees confirm legitimate</li>
-                        </ol>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-lightning-charge"></i> LightGBM</h5>
+                                <p class="card-text">A gradient boosting framework optimized for speed and performance, using leaf-wise tree growth.</p>
+                                <ul>
+                                    <li><strong>Type:</strong> Gradient boosted trees</li>
+                                    <li><strong>Strengths:</strong> Fast training, high accuracy</li>
+                                    <li><strong>Weaknesses:</strong> Can overfit if not tuned carefully</li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                 </div>
-
-                <hr>
-
-                <div class="alert alert-info">
-                    <h6><i class="bi bi-lightbulb"></i> Key Insights:</h6>
-                    <ul class="mb-0">
-                        <li><strong>V10 is the strongest fraud indicator</strong> - Extreme negative values signal fraud</li>
-                        <li><strong>V4 detects anomalies</strong> - Values above 2.5 are highly suspicious</li>
-                        <li><strong>Amount patterns matter</strong> - Very low ($0.00) or very high amounts raise flags</li>
-                        <li><strong>Ensemble power</strong> - 50 trees voting together reduces false positives</li>
-                        <li><strong>Feature interactions</strong> - No single feature decides alone; combinations matter</li>
-                    </ul>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-bar-chart-line"></i> Logistic Regression</h5>
+                                <p class="card-text">A linear model that estimates the probability of fraud using a weighted sum of features followed by a sigmoid function.</p>
+                                <ul>
+                                    <li><strong>Type:</strong> Linear classifier</li>
+                                    <li><strong>Strengths:</strong> Fast, interpretable</li>
+                                    <li><strong>Weaknesses:</strong> Limited to linear boundaries</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-cpu-fill"></i> SVM</h5>
+                                <p class="card-text">Support Vector Machine with RBF kernel maps data to a higher-dimensional space to separate fraud and legitimate transactions.</p>
+                                <ul>
+                                    <li><strong>Type:</strong> Kernel-based classifier</li>
+                                    <li><strong>Strengths:</strong> Powerful for complex, non-linear boundaries</li>
+                                    <li><strong>Weaknesses:</strong> Slower training, especially with large data</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Random Forest Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Random Forest</strong> trains multiple decision trees on random subsets of features and data. The final classification is determined by majority vote across all trees.</p>
+                <ul>
+                    <li><strong>Ensemble method</strong> that reduces overfitting.</li>
+                    <li><strong>Feature importance</strong> helps explain which fields matter most.</li>
+                    <li><strong>Good for:</strong> handling non-linear relationships and noisy data.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> LightGBM Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>LightGBM</strong> is a fast gradient boosting framework. It grows trees leaf-wise and is optimized for both speed and memory usage.</p>
+                <ul>
+                    <li><strong>Gradient boosting</strong> combines many weak learners into a strong predictor.</li>
+                    <li><strong>Leaf-wise growth</strong> allows more accurate splits than level-wise growth.</li>
+                    <li><strong>Best for:</strong> large datasets and high-performance predictions.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart-line"></i> Logistic Regression Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Logistic Regression</strong> uses a weighted sum of features and a sigmoid activation to output fraud probability.</p>
+                <ul>
+                    <li><strong>Simple and interpretable</strong> model coefficients show feature impact.</li>
+                    <li><strong>Best for:</strong> baseline results and quick analysis.</li>
+                    <li><strong>Limitations:</strong> assumes a linear relationship.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-cpu-fill"></i> SVM Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Support Vector Machine</strong> finds the best boundary between fraud and legitimate classes in a transformed feature space.</p>
+                <ul>
+                    <li><strong>RBF kernel</strong> creates a flexible decision boundary.</li>
+                    <li><strong>Support vectors</strong> are the critical training examples that determine the boundary.</li>
+                    <li><strong>Best for:</strong> complex patterns and moderate dataset sizes.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Model Comparison Guidance</h5>
+            </div>
+            <div class="card-body">
+                <p>Use the comparison page to see how each model performs on accuracy, precision, recall, and F1 score. The right model depends on your goals:</p>
+                <ul>
+                    <li><strong>Random Forest</strong> for balanced, reliable performance.</li>
+                    <li><strong>LightGBM</strong> for fast, high-accuracy predictions.</li>
+                    <li><strong>Logistic Regression</strong> for explainability and speed.</li>
+                    <li><strong>SVM</strong> for non-linear detection with limited data.</li>
+                </ul>
             </div>
         </div>
     </div>
